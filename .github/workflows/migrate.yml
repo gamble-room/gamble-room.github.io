@@ -1,0 +1,25 @@
+name: Copy published announcement once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/migrate.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import only verified public files
+        run: |
+          set -eu
+          for file in index.html nakayama-20261226.jpg; do
+            test ! -e "$file"
+            curl --fail --silent --show-error --retry 2 "https://raw.githubusercontent.com/hkpr-urgot/keiba-okane-kudasai/c2381683ea7af0873d932f2af45a0709791ef683/$file" -o "$file"
+          done
+          echo 'f3fadae1e799581894b2122d7a3bcb5297c388a856d2c64961f033de414479fe  index.html' | sha256sum -c -
+          echo '16aab924f832bda92f5a82063bd254ec51ffb51dd3e83bea50b66b726ff70040  nakayama-20261226.jpg' | sha256sum -c -
+          git add -- index.html nakayama-20261226.jpg
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish December 26 race preview'
+          git push origin HEAD:main
