@@ -160,6 +160,36 @@ header,.readerbar,#entries{background:#fffdf6}
 .date:after{display:none}.date select:disabled{opacity:1;-webkit-text-fill-color:currentColor;cursor:default}
 #gate .login{text-align:center}#gate .course-art{background:var(--pony) center 35%/cover;height:190px}
 #gate .course-art svg{display:none}
+#gate.endcard{display:block;padding:18px 0 32px;max-width:880px}
+#gate.endcard .login{display:none}
+#gate:not(.endcard) #sunday{display:none}
+#sunday{color:var(--ink)}
+#sunday>p{font-size:14px;text-align:center;margin:0 0 14px;color:var(--muted)}
+#sunday img{display:block;width:100%;height:auto;border-radius:17px;box-shadow:0 4px 14px #61330e22}
+#sunday>p.legend{margin:10px 0 0;font-size:clamp(11px,2.6vw,13px);text-wrap:balance}
+
+#sunday .legend span{display:inline-block}
+#sunday .program{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+#sunday h1{margin:0;font-size:clamp(19px,3vw,24px);color:var(--green)}
+#sunday a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 20px;background:var(--green);color:#fff8ec;border-radius:11px;outline:1px dashed #edc486;outline-offset:-4px;font-size:14px;font-weight:bold;text-decoration:none}
+#sunday a:hover{background:#63162c}
+#sunday a:focus-visible{box-shadow:0 0 0 3px #cb8d29}
+#sunday ol{list-style:none;padding:0;margin:0;background:#fffdf6;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#sunday li{display:grid;grid-template-columns:3em 4em 1fr auto;gap:12px;align-items:center;padding:10px 18px}
+#sunday li+li{border-top:1px dashed var(--line)}
+#sunday b,#sunday .main-event{color:var(--green)}
+#sunday .main-event{background:#f8e9d0}
+#sunday small{color:var(--muted);font-size:13px}
+@media(max-width:640px){
+ #gate.endcard{width:calc(100% - 24px);padding-top:12px}
+ #sunday>p{font-size:12px;margin-bottom:10px}
+ #sunday img{border-radius:10px}
+ #sunday .program{flex-direction:column;gap:10px;margin:15px 0 10px}
+ #sunday a{width:100%}
+ #sunday li{grid-template-columns:3.3em 1fr;gap:0 6px;padding:9px 10px;font-size:14px}
+ #sunday time{grid-column:1;grid-row:2;font-size:13px}
+ #sunday small{font-size:12px}
+}
 </style><style>
 .race{display:grid;grid-template-columns:76px 100px minmax(0,1fr) 132px 106px 9px;gap:12px;padding:16px 22px}
 .race .time,.race .name{width:auto}.race .name{gap:7px}.race .time small{margin:0;display:block}
@@ -275,6 +305,22 @@ header,.readerbar,#entries{background:#fffdf6}
 </header>
 <main>
  <section id="gate" class="wrap">
+   <article id="sunday" aria-labelledby="sunday-title">
+    <p>12月26日（土）の予想掲載は終了しました</p>
+    <img src="nakayama-20261227.jpg" width="1672" height="941" alt="昨年の有馬記念の直線をぬいぐるみで再現。内のコスモキュランダ、中央のダノンデサイル、その外から差し切るミュージアムマイル">
+    <p class="legend">2025年 有馬記念の上位3頭（左から）<br><span>10 コスモキュランダ</span>　<span>9 ダノンデサイル</span>　<span>4 ミュージアムマイル</span></p>
+    <div class="program">
+     <h1 id="sunday-title">12月27日（日）中山の特別戦</h1>
+     <a href="#arima">有馬記念前日予想を見る　→</a>
+    </div>
+    <ol aria-label="発走予定">
+     <li><b>8R</b><time>13:40</time><strong>ハッピーエンドカップ</strong><small>ダート1,800m</small></li>
+     <li><b>9R</b><time>14:15</time><strong>グッドラックハンデキャップ</strong><small>芝2,500m</small></li>
+     <li><b>10R</b><time>14:50</time><strong>2026フェアウェルステークス</strong><small>ダート1,200m</small></li>
+     <li class="main-event"><b>11R</b><time>15:40</time><strong>有馬記念（GⅠ）</strong><small>芝2,500m</small></li>
+     <li><b>12R</b><time>16:25</time><strong>2026ファイナルステークス</strong><small>芝1,600m</small></li>
+    </ol>
+   </article>
    <div class="login">
     <div class="course-art" aria-hidden="true">
      <svg viewBox="0 0 460 180" preserveAspectRatio="xMidYMid slice">
@@ -325,6 +371,7 @@ header,.readerbar,#entries{background:#fffdf6}
    <nav id="program-tabs" aria-label="競馬場と特集">
     <div id="venues">
      <span id="venue-options"></span>
+     <button type="button" id="sunday-back" hidden>中山の特別戦に戻る</button>
      <button type="button" id="arima-tab" aria-controls="arima-content" aria-pressed="false">有馬記念前日予想</button>
     </div>
     <label class="limit"><input type="checkbox" id="final">最終あり</label>
@@ -819,6 +866,7 @@ function openArima(){
   programFromUrl();
 }
 el('arima-tab').onclick=openArima;
+el('sunday-back').onclick=()=>{location.hash='';};
 window.addEventListener('hashchange', programFromUrl);
 let closeTimer;
 function checkClosing(){
@@ -829,11 +877,13 @@ function checkClosing(){
     return true;
   }
   el('local').hidden=true;
+  el('sunday-back').hidden=false;
+  el('gate').classList.add('endcard');
   if(arimaHash() && el('board').classList.contains('show-arima') && !source){
     el('board').classList.add('saturday-closed');
     return false;
   }
-  document.title='12月26日の掲載は終了しました｜gamble room';
+  document.title='12月27日（日）中山の特別戦・有馬記念｜gamble room';
   gate('12月26日の予想掲載は終了しました','ご覧いただきありがとうございました。','有馬記念前日予想',openArima);
   if(arimaHash()){programFromUrl();return false;}
   window.scrollTo(0,0);
