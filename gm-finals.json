@@ -1,0 +1,14 @@
+---
+layout: null
+---
+[
+{%- assign separator = '' -%}
+{%- for file in site.static_files -%}
+  {%- assign name = file.path | remove_first: '/' -%}
+  {%- assign prefix = name | slice: 0, 6 -%}
+  {%- if prefix == 'final-' and file.extname == '.json' -%}
+    {{ separator }}{{ name | jsonify }}
+    {%- assign separator = ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+]

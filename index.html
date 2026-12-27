@@ -557,7 +557,7 @@ header,.readerbar,#entries{background:#fffdf6}
 <p class="note">共通RPIは前号と同じ時計指数。2020〜2024年の中央芝勝ち時計からコース・距離別基準を推定し、古馬を含む1勝クラスを80に合わせた。1600m換算で0.15秒が1点。当日の同場・同馬場・同コース設定の他レースで補正し、3件未満は過去の馬場別基準を併用。基準なしは「—」。馬ごとの進路や位置取りの損得は加点していない。枠順、当日の芝、最終追い切りが未反映のため今回の個別RPI、着差、印は保留。</p></section><section class="foot"><h3>公式記録と取材</h3><a href="https://www.jra.go.jp/keiba/tokubetsu/pdf/2026/arima.pdf" rel="noopener noreferrer" target="_blank">JRA 出走馬決定順 ↗</a><a href="https://www.jra.go.jp/news/202611/110901.html" rel="noopener noreferrer" target="_blank">出馬投票と抽選 ↗</a><a href="https://www.jra.go.jp/keiba/g1/arima/horse.html" rel="noopener noreferrer" target="_blank">出走馬情報 ↗</a><a href="https://www.jra.go.jp/datafile/seiseki/g1/takara/result/takara2026.html" rel="noopener noreferrer" target="_blank">宝塚記念 ↗</a><a href="https://www.jra.go.jp/datafile/seiseki/g1/jc/result/jc2026.html" rel="noopener noreferrer" target="_blank">ジャパンC ↗</a><a href="https://www.jra.go.jp/datafile/seiseki/g1/osaka/result/osaka2026.html" rel="noopener noreferrer" target="_blank">大阪杯 ↗</a><a href="https://www.jra.go.jp/datafile/seiseki/g1/satsuki/result/satsuki2026.html" rel="noopener noreferrer" target="_blank">皐月賞 ↗</a><a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1008202604021120261004%2F3E" rel="noopener noreferrer" target="_blank">京都大賞典 ↗</a><a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1005202605021120261108%2F00" rel="noopener noreferrer" target="_blank">アルゼンチン共和国杯 ↗</a><a href="https://www.jra.go.jp/datafile/seiseki/g1/akiten/result/akiten2025.html" rel="noopener noreferrer" target="_blank">2025年 天皇賞・秋 ↗</a><a href="https://www.jra.go.jp/JRADB/accessS.html?CNAME=pw01sde1006202505081120251228/24" rel="noopener noreferrer" target="_blank">2025年 有馬記念・全周パトロール入口 ↗</a></section></details></div></div>
     <a href="#arima" id="arima-top">↑ 有馬記念前日予想の先頭へ</a>
    </section>
-   <p class="end">発走時刻順　・　日本時間<br>最終見解は発走15分前を目安に、確認できたレースから公開します。</p>
+   <p class="end">発走時刻順　・　日本時間<br>最終見解は、当日の確認ができたレースから順次公開します。</p>
   </div>
  </section>
  <section id="reader" hidden>
@@ -747,7 +747,7 @@ async function openRace(row, ready=null) {
     frame.title = row.venue+row.race_no+'R 事前評価・最終見解・直近5走のRPI';
     // A separate, opaque origin for every report. Only the tab script's hash is allowed.
     const restriction = '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;; img-src data:; script-src '+window.reportHash+'; form-action &apos;none&apos;; base-uri &apos;none&apos;"><meta name="referrer" content="no-referrer">';
-    const html = (doc.final_label ? doc.body : doc.body.replace(/予定 [0-9]{2}:[0-9]{2}/g,txt=>Date.now()<releaseAt(row)?txt:Date.now()<startAt(row)?'準備中':'未掲載')).replace('<head>','<head>'+restriction)
+    const html = (doc.final_label ? doc.body : doc.body.replace(/予定 [0-9]{2}:[0-9]{2}/g,()=>Date.now()<startAt(row)?'準備中':'未掲載')).replace('<head>','<head>'+restriction)
       .replace('</head>',()=>'<style>'+(window.readerStyle || '')+'</style></head>')
       .replace(/<a\b[^>]*\bhref="https?:\/\/[^>]*>/gi,tag=>tag.replace(/\s+(target|rel)="[^"]*"/gi,'').replace('<a ','<a target="_blank" rel="noopener noreferrer" '));
     const instrumented = window.activityCode ? html.replace('</body>',()=>'<script>'+window.activityCode+'<'+ '/script></body>') : html;
@@ -896,12 +896,11 @@ document.addEventListener('visibilitychange',checkClosing);
 const finalFields={marks:'最終印',change:'事前評価からの変更点',conditions:'馬場・馬体重・出走変更',pace:'展開と逆転条件',market:'単勝オッズと評価',sources:'確認時刻と出典'};
 const atTime=(r,t)=>Date.parse(r.race_date+'T'+t+':00+09:00');
 const startAt=r=>atTime(r,r.start_time);
-const releaseAt=r=>startAt(r)-15*60000;
 const safeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br>');
 function withFinal(r,d,now){
-  if(!d || typeof d.asof!=='string' || r.final_label || d.id!==r.id || now<releaseAt(r) || now>=closeAt ||
+  if(!d || typeof d.asof!=='string' || r.final_label || d.id!==r.id || now>=closeAt ||
      Object.keys(d).length!==8 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(d.asof) ||
-     atTime(r,d.asof)<startAt(r)-23*60000 || atTime(r,d.asof)>=startAt(r) || atTime(r,d.asof)>now ||
+     atTime(r,d.asof)>=startAt(r) || atTime(r,d.asof)>now ||
      !Object.keys(finalFields).every(k=>typeof d[k]==='string' && d[k].trim() && d[k].length<=1500) ||
      /[<>]|東スポ|談話|陣営の見立て|tospo|要旨|stable-comment|file:|\/Users\/|\/mnt\/|localhost|sb_secret|gh[pousr]_/i.test(Object.values(d).join(' ')))return null;
   const key=r.phase;
@@ -918,7 +917,7 @@ function withFinal(r,d,now){
 const pending26=new Set(),retry26=new Map();
 async function loadFinal26(i){
   const r=sample[i],now=Date.now();
-  if(r.final_label||pending26.has(i)||now<releaseAt(r)||now>=closeAt)return;
+  if(r.final_label||pending26.has(i)||now>=closeAt)return;
   pending26.add(i);
   try{
     const reply=await fetch('./final-'+r.id+'.json?v='+Math.floor(now/15000),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
@@ -937,21 +936,28 @@ async function loadFinal26(i){
   }catch{ /* Keep the verified pre-race view available during a rollout. */ }
   finally{pending26.delete(i);retry26.set(i,Date.now()+(Date.now()<startAt(r)?15000:300000));}
 }
-let releaseTimer26;
-function sync26(){
+let releaseTimer26, checkingFinalList=false;
+async function sync26(){
   clearTimeout(releaseTimer26);
   const now=Date.now();
   if(now>=closeAt){checkClosing();return;}
-  if(document.hidden||!source)return;
-  let delay=60000;
-  sample.forEach((r,i)=>{
-    if(r.final_label)return;
-    const due=Math.max(releaseAt(r),retry26.get(i)||0);
-    if(now>=due){loadFinal26(i);delay=Math.min(delay,15000)}
-    else delay=Math.min(delay,due-now);
-  });
-  if(!selected && !fetching && !el('entries').contains(document.activeElement))showRows();
-  releaseTimer26=setTimeout(sync26,delay);
+  if(document.hidden||!source||checkingFinalList)return;
+  checkingFinalList=true;
+  try{
+    const reply=await fetch('./gm-finals.json?v='+Math.floor(now/15000),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});
+    if(!reply.ok)return;
+    const files=await reply.json();
+    if(!Array.isArray(files))return;
+    const ready=new Set(files);
+    sample.forEach((r,i)=>{
+      if(!r.final_label && ready.has('final-'+r.id+'.json') && now>=(retry26.get(i)||0))loadFinal26(i);
+    });
+  }catch{ /* A failed listing must leave the current race view intact. */ }
+  finally{
+    checkingFinalList=false;
+    if(!selected && !fetching && source && !el('entries').contains(document.activeElement))showRows();
+    if(!document.hidden && source)releaseTimer26=setTimeout(sync26,15000);
+  }
 }
 window.addEventListener('pageshow',sync26);
 document.addEventListener('visibilitychange',sync26);
